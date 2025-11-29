@@ -1,0 +1,98 @@
+{% extends 'tarefas/base.html' %}
+
+{% block title %}Lista de Tarefas - To-Do List{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1><i class="bi bi-list-check"></i> Minhas Tarefas</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{% url 'tarefas:criar' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nova Tarefa
+        </a>
+    </div>
+</div>
+
+<!-- Filtros e Busca -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <label for="busca" class="form-label">Buscar</label>
+                <input type="text" class="form-control" id="busca" name="busca" 
+                       value="{{ busca }}" placeholder="Buscar por título ou descrição...">
+            </div>
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filtrar por Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">Todas</option>
+                    <option value="pendente" {% if filtro_status == 'pendente' %}selected{% endif %}>Pendente</option>
+                    <option value="concluida" {% if filtro_status == 'concluida' %}selected{% endif %}>Concluída</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Tarefas -->
+{% if tarefas %}
+    <div class="row">
+        {% for tarefa in tarefas %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 {% if tarefa.status == 'concluida' %}tarefa-concluida{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">{{ tarefa.titulo }}</h5>
+                        <span class="badge {% if tarefa.status == 'concluida' %}bg-success{% else %}bg-warning{% endif %} badge-status">
+                            {% if tarefa.status == 'concluida' %}
+                                <i class="bi bi-check-circle"></i> Concluída
+                            {% else %}
+                                <i class="bi bi-clock"></i> Pendente
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    {% if tarefa.descricao %}
+                    <p class="card-text text-muted">{{ tarefa.descricao|truncatewords:15 }}</p>
+                    {% endif %}
+                    
+                    <small class="text-muted d-block mb-3">
+                        <i class="bi bi-calendar"></i> Criada em: {{ tarefa.data_criacao|date:"d/m/Y H:i" }}
+                    </small>
+                    
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'tarefas:toggle_status' tarefa.id %}" 
+                           class="btn btn-sm {% if tarefa.status == 'concluida' %}btn-warning{% else %}btn-success{% endif %}">
+                            <i class="bi bi-{% if tarefa.status == 'concluida' %}arrow-counterclockwise{% else %}check{% endif %}"></i>
+                            {% if tarefa.status == 'concluida' %}Reabrir{% else %}Concluir{% endif %}
+                        </a>
+                        <a href="{% url 'tarefas:editar' tarefa.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <a href="{% url 'tarefas:excluir' tarefa.id %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i> Excluir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h3>Nenhuma tarefa encontrada</h3>
+        <p>Comece criando sua primeira tarefa!</p>
+        <a href="{% url 'tarefas:criar' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Criar Tarefa
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+

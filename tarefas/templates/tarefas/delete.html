@@ -1,0 +1,46 @@
+{% extends 'tarefas/base.html' %}
+
+{% block title %}Excluir Tarefa - To-Do List{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmar Exclusão</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Tem certeza que deseja excluir esta tarefa?</p>
+                
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ tarefa.titulo }}</h5>
+                        {% if tarefa.descricao %}
+                        <p class="card-text">{{ tarefa.descricao }}</p>
+                        {% endif %}
+                        <small class="text-muted">
+                            Status: 
+                            <span class="badge {% if tarefa.status == 'concluida' %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if tarefa.status == 'concluida' %}Concluída{% else %}Pendente{% endif %}
+                            </span>
+                        </small>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'tarefas:index' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Sim, Excluir
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
